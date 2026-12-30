@@ -1,0 +1,62 @@
+{% extends "index.html" %}
+{% block content %}
+<form class="row g-2 mb-3">
+    <div class="col-md-6"><input class="form-control" name="q" value="{{ request.args.get('q','') }}"
+            placeholder="Title, company or skill"></div>
+    <div class="col-md-4"><input class="form-control" name="location" value="{{ request.args.get('location','') }}"
+            placeholder="Location"></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+
+{% if job %}
+<div class="panel mb-4">
+    <h3>Applicants for {{ job.title }}</h3>
+    {% for a in applicants %}
+    <div class="border-top py-3">
+        <strong>{{ a.name }}</strong> <span class="badge bg-secondary">{{ a.status }}</span>
+        <div>{{ a.email }}, {{ a.phone }}<br>Skills: {{ a.skills }}. Education: {{ a.education }}. Experience: {{
+            a.experience }}</div>
+        <form method="post" action="{{ url_for('decide', app_id=a.id) }}" class="row g-2 mt-1">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <div class="col-md-3"><input class="form-control" type="date" name="date" value="{{ a.date or '' }}"
+                    aria-label="Date"></div>
+            <div class="col-md-2"><input class="form-control" type="time" name="time" value="{{ a.time or '' }}"
+                    aria-label="Time"></div>
+            <div class="col-md-4"><input class="form-control" name="venue" value="{{ a.venue or '' }}"
+                    placeholder="Venue or meeting link"></div>
+            <div class="col-md-3"><button class="btn btn-success" name="action" value="Selected">Select</button>
+                <button class="btn btn-outline-danger" name="action" value="Rejected">Reject</button>
+            </div>
+        </form>
+    </div>
+    {% else %}<p>No applications yet.</p>{% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-3">
+    {% for j in jobs %}
+    <div class="col-md-6">
+        <div class="panel job h-100">
+            <h5>{{ j.title }} <span class="badge {{ 'bg-success' if j.status=='Open' else 'bg-secondary' }}">{{ j.status
+                    }}</span></h5>
+            <div>{{ j.company }}, {{ j.location }}. {{ j.type }}, {{ j.salary }}</div>
+            <p>{{ j.description }}</p>
+            {% if g.user.role=='employer' %}
+            <form method="post" action="{{ url_for('status', job_id=j.id) }}" class="d-inline">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <button class="btn btn-outline-dark btn-sm">{{ 'Close job' if j.status=='Open' else 'Reopen job'
+                    }}</button>
+            </form>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('view', job=j.id) }}">View applicants</a>
+            {% elif j.applied %}<span class="badge bg-primary">{{ j.applied }}</span>
+            {% elif j.status=='Open' %}
+            <form method="post" action="{{ url_for('apply', job_id=j.id) }}">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <button class="btn btn-primary btn-sm">Apply</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}<p>No jobs match. Try a different search.</p>{% endfor %}
+</div>
+{% endblock %}

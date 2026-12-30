@@ -1,0 +1,28 @@
+{% extends "index.html" %}
+{% block content %}
+<section class="py-5">
+    <h1 class="display-3 fw-bolder col-lg-8">Where good people meet good work</h1>
+    <p class="lead col-lg-6">Search openings, apply in one click and get your interview letter as a PDF.</p>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('view') }}">Find jobs</a>
+    <a class="btn btn-outline-dark btn-lg" href="{{ url_for('register') }}">Create account</a>
+</section>
+<div class="row g-3 text-center mb-4">
+    {% for n, label in [(stats.jobs,'open jobs'),(stats.employers,'employers'),(stats.seekers,'job seekers')] %}
+    <div class="col-4">
+        <div class="panel">
+            <h2>{{ n }}</h2>{{ label }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<h2>Latest openings</h2>
+<div class="row g-3">
+    {% for j in jobs %}
+    <div class="col-md-4">
+        <div class="panel job h-100">
+            <h5>{{ j.title }}</h5>{{ j.company }}, {{ j.location }}<br><strong>{{ j.salary }}</strong>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

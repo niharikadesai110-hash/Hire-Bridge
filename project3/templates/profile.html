@@ -1,0 +1,36 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-5">
+        <form method="post" class="panel">
+            <h2>Your profile</h2>
+            <p>{{ g.user.email }} ({{ 'Employer' if g.user.role=='employer' else 'Job seeker' }})</p>
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            {% set fields = ['name','phone','company'] if g.user.role=='employer' else
+            ['name','phone','skills','education','experience'] %}
+            {% for f in fields %}
+            <label class="form-label" for="{{ f }}">{{ f|capitalize }}</label>
+            <input class="form-control mb-3" id="{{ f }}" name="{{ f }}" value="{{ g.user[f] }}">
+            {% endfor %}
+            <button class="btn btn-primary">Save profile</button>
+        </form>
+    </div>
+    {% if g.user.role=='seeker' %}
+    <div class="col-lg-7">
+        <div class="panel">
+            <h3>Your applications</h3>
+            {% for a in apps %}
+            <div class="border-top py-3">
+                <strong>{{ a.title }}</strong> at {{ a.company }} <span class="badge bg-secondary">{{ a.status }}</span>
+                {% if a.status=='Selected' %}
+                <div>Interview: {{ a.date }} at {{ a.time }}, {{ a.venue }}</div>
+                <a class="btn btn-success btn-sm mt-2" href="{{ url_for('pdf', app_id=a.id) }}">Download interview
+                    letter</a>
+                {% endif %}
+            </div>
+            {% else %}<p>You haven't applied yet. <a href="{{ url_for('view') }}">Find a job</a>.</p>{% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
